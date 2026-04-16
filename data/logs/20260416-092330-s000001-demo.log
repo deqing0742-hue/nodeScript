@@ -1,0 +1,7 @@
+[2026-04-16T09:23:30+08:00] task=t000002 script=demo
+[2026-04-16T09:23:30+08:00] command=node E:\tmp\nodeScript\samples\demo-task.js "{\n  \"delay\": 200,\n  \"keyword\": \"crawler\",\n  \"pages\": 2\n}"
+[2026-04-16T09:23:30+08:00] [stdout] task started { keyword: 'crawler', pages: 2, delay: 200 }
+[2026-04-16T09:23:30+08:00] [stdout] processing page 1/2 for crawler
+[2026-04-16T09:23:30+08:00] [stdout] processing page 2/2 for crawler
+[2026-04-16T09:23:30+08:00] [stdout] task finished
+[2026-04-16T09:23:30+08:00] [system] process exit: <nil>

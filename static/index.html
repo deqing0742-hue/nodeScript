@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Node Process Manager</title>
+    <style>
+      :root {
+        --bg: #f4efe6;
+        --panel: rgba(255, 251, 244, 0.9);
+        --panel-strong: #fff8ee;
+        --line: rgba(96, 69, 34, 0.18);
+        --text: #2f2416;
+        --muted: #78644b;
+        --accent: #c45a2e;
+        --accent-deep: #8e3514;
+        --good: #2f7d4a;
+        --warn: #c77b0e;
+        --bad: #b53a2f;
+        --shadow: 0 18px 60px rgba(83, 48, 17, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(228, 157, 88, 0.3), transparent 34%),
+          radial-gradient(circle at 88% 18%, rgba(126, 169, 139, 0.24), transparent 28%),
+          linear-gradient(160deg, #f8f1e8 0%, #f4efe6 42%, #efe6d9 100%);
+        min-height: 100vh;
+      }
+
+      .shell {
+        width: min(1400px, calc(100vw - 32px));
+        margin: 24px auto 40px;
+      }
+
+      .hero {
+        display: grid;
+        gap: 18px;
+        grid-template-columns: 1.3fr 0.7fr;
+        margin-bottom: 24px;
+      }
+
+      .hero-card,
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(12px);
+      }
+
+      .hero-card {
+        padding: 28px;
+      }
+
+      .hero h1 {
+        margin: 0 0 12px;
+        font-size: clamp(30px, 4vw, 54px);
+        line-height: 0.96;
+        letter-spacing: -0.04em;
+      }
+
+      .hero p {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.7;
+        color: var(--muted);
+      }
+
+      .stats {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .stat {
+        padding: 20px;
+        border-radius: 22px;
+        background: var(--panel-strong);
+        border: 1px solid var(--line);
+      }
+
+      .stat strong {
+        display: block;
+        font-size: 34px;
+        margin-bottom: 6px;
+      }
+
+      .stat span {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .layout {
+        display: grid;
+        gap: 20px;
+        grid-template-columns: 420px 1fr;
+      }
+
+      .panel {
+        padding: 22px;
+      }
+
+      .panel h2 {
+        margin: 0 0 14px;
+        font-size: 20px;
+      }
+
+      .subtle {
+        color: var(--muted);
+        font-size: 13px;
+        margin-bottom: 14px;
+      }
+
+      .field {
+        margin-bottom: 12px;
+      }
+
+      .field label {
+        display: block;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+
+      .field input,
+      .field select,
+      .field textarea {
+        width: 100%;
+        border-radius: 14px;
+        border: 1px solid rgba(86, 60, 24, 0.2);
+        background: #fffdf9;
+        color: var(--text);
+        padding: 12px 14px;
+        font-size: 14px;
+        outline: none;
+      }
+
+      .field textarea {
+        min-height: 120px;
+        resize: vertical;
+        font-family: "Cascadia Code", "Consolas", monospace;
+        line-height: 1.5;
+      }
+
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      button {
+        border: none;
+        border-radius: 999px;
+        padding: 11px 16px;
+        cursor: pointer;
+        font-weight: 700;
+      }
+
+      button.primary {
+        background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+        color: #fff;
+      }
+
+      button.secondary {
+        background: #efe5d7;
+        color: var(--text);
+      }
+
+      button.warn {
+        background: #f3ddd3;
+        color: var(--bad);
+      }
+
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+      }
+
+      .stack {
+        display: grid;
+        gap: 16px;
+      }
+
+      .script-card,
+      .task-card {
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: rgba(255, 252, 246, 0.88);
+        padding: 18px;
+      }
+
+      .script-card header,
+      .task-card header {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: flex-start;
+        margin-bottom: 10px;
+      }
+
+      .script-card h3,
+      .task-card h3 {
+        margin: 0;
+        font-size: 18px;
+      }
+
+      .meta {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+        word-break: break-all;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .badge.running,
+      .badge.starting {
+        background: rgba(47, 125, 74, 0.12);
+        color: var(--good);
+      }
+
+      .badge.completed,
+      .badge.stopped {
+        background: rgba(83, 94, 125, 0.12);
+        color: #47526f;
+      }
+
+      .badge.failed {
+        background: rgba(181, 58, 47, 0.12);
+        color: var(--bad);
+      }
+
+      .badge.stopping {
+        background: rgba(199, 123, 14, 0.12);
+        color: var(--warn);
+      }
+
+      .grid-two {
+        display: grid;
+        gap: 20px;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .empty {
+        color: var(--muted);
+        padding: 20px 8px;
+      }
+
+      pre.log-box {
+        margin: 0;
+        border-radius: 18px;
+        background: #23180e;
+        color: #f8ead3;
+        padding: 16px;
+        min-height: 320px;
+        max-height: 520px;
+        overflow: auto;
+        line-height: 1.5;
+        font-size: 12px;
+      }
+
+      .toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .message {
+        margin-bottom: 12px;
+        border-radius: 14px;
+        padding: 12px 14px;
+        font-size: 13px;
+      }
+
+      .message.error {
+        background: rgba(181, 58, 47, 0.08);
+        color: var(--bad);
+      }
+
+      .message.success {
+        background: rgba(47, 125, 74, 0.08);
+        color: var(--good);
+      }
+
+      @media (max-width: 1080px) {
+        .hero,
+        .layout,
+        .grid-two {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell" id="app">
+      <section class="hero">
+        <article class="hero-card">
+          <h1>Node Local Runner</h1>
+          <p>
+            本地登记 Node 脚本、按 JSON 传参启动、多实例并行执行、查看历史日志，并在长任务跑偏前及时中断。
+          </p>
+        </article>
+        <aside class="stats">
+          <div class="stat">
+            <strong>{{ scripts.length }}</strong>
+            <span>已登记脚本</span>
+          </div>
+          <div class="stat">
+            <strong>{{ runningCount }}</strong>
+            <span>当前运行中</span>
+          </div>
+          <div class="stat">
+            <strong>{{ tasks.length }}</strong>
+            <span>历史任务</span>
+          </div>
+          <div class="stat">
+            <strong>{{ latestTaskLabel }}</strong>
+            <span>最近状态</span>
+          </div>
+        </aside>
+      </section>
+
+      <section class="layout">
+        <div class="stack">
+          <section class="panel">
+            <h2>添加脚本</h2>
+            <div class="subtle">支持相对路径或绝对路径，参数规则可以按脚本需求预先定义。</div>
+            <div v-if="message.text" class="message" :class="message.type">{{ message.text }}</div>
+            <form @submit.prevent="createScript">
+              <div class="field">
+                <label>脚本名称</label>
+                <input v-model.trim="scriptForm.name" placeholder="例如：深度采集任务" />
+              </div>
+              <div class="field">
+                <label>脚本路径</label>
+                <input v-model.trim="scriptForm.script_path" placeholder="例如：samples/demo-task.js" />
+              </div>
+              <div class="field">
+                <label>工作目录</label>
+                <input v-model.trim="scriptForm.work_dir" placeholder="为空时自动使用脚本所在目录" />
+              </div>
+              <div class="field">
+                <label>传参模式</label>
+                <select v-model="scriptForm.param_mode">
+                  <option v-for="mode in config.param_modes" :key="mode.value" :value="mode.value">
+                    {{ mode.label }}
+                  </option>
+                </select>
+              </div>
+              <div class="field">
+                <label>说明</label>
+                <textarea v-model.trim="scriptForm.description" placeholder="记录这个脚本如何使用、需要什么 JSON"></textarea>
+              </div>
+              <div class="actions">
+                <button class="primary" :disabled="loading.create">登记脚本</button>
+              </div>
+            </form>
+          </section>

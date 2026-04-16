@@ -1,0 +1,58 @@
+[
+  {
+    "id": "t000007",
+    "script_id": "s000006",
+    "script_name": "??????",
+    "script_path": "E:\\tmp\\nodeScript\\nodeCode\\s000006.js",
+    "work_dir": "E:\\tmp\\nodeScript",
+    "param_mode": "json_string_arg",
+    "params": "{}",
+    "status": "completed",
+    "pid": 28784,
+    "started_at": "2026-04-16T10:43:15.8962018+08:00",
+    "ended_at": "2026-04-16T10:43:15.9412417+08:00",
+    "log_path": "E:\\tmp\\nodeScript\\data\\logs\\20260416-104315-s000006-task.log"
+  },
+  {
+    "id": "t000005",
+    "script_id": "s000004",
+    "script_name": "mytest",
+    "script_path": "E:\\tmp\\nodeScript\\samples\\test.js",
+    "work_dir": "E:\\tmp\\nodeScript\\samples",
+    "param_mode": "json_string_arg",
+    "params": "{}",
+    "status": "completed",
+    "pid": 27168,
+    "started_at": "2026-04-16T09:27:21.8644444+08:00",
+    "ended_at": "2026-04-16T09:27:22.0353395+08:00",
+    "log_path": "E:\\tmp\\nodeScript\\data\\logs\\20260416-092721-s000004-mytest.log"
+  },
+  {
+    "id": "t000003",
+    "script_id": "s000001",
+    "script_name": "demo",
+    "script_path": "E:\\tmp\\nodeScript\\samples\\demo-task.js",
+    "work_dir": "E:\\tmp\\nodeScript\\samples",
+    "param_mode": "json_string_arg",
+    "params": "{\n  \"delay\": 500,\n  \"keyword\": \"long\",\n  \"pages\": 20\n}",
+    "status": "stopped",
+    "pid": 27368,
+    "started_at": "2026-04-16T09:23:42.0855996+08:00",
+    "ended_at": "2026-04-16T09:23:46.7907256+08:00",
+    "log_path": "E:\\tmp\\nodeScript\\data\\logs\\20260416-092342-s000001-demo.log"
+  },
+  {
+    "id": "t000002",
+    "script_id": "s000001",
+    "script_name": "demo",
+    "script_path": "E:\\tmp\\nodeScript\\samples\\demo-task.js",
+    "work_dir": "E:\\tmp\\nodeScript\\samples",
+    "param_mode": "json_string_arg",
+    "params": "{\n  \"delay\": 200,\n  \"keyword\": \"crawler\",\n  \"pages\": 2\n}",
+    "status": "completed",
+    "pid": 43388,
+    "started_at": "2026-04-16T09:23:30.2120424+08:00",
+    "ended_at": "2026-04-16T09:23:30.6524571+08:00",
+    "log_path": "E:\\tmp\\nodeScript\\data\\logs\\20260416-092330-s000001-demo.log"
+  }
+]

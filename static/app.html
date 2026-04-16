@@ -1,0 +1,779 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Node 脚本管理器</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4efe6;
+      --panel: rgba(255, 251, 244, 0.95);
+      --panel-strong: #fff8ee;
+      --line: rgba(96, 69, 34, 0.18);
+      --text: #2f2416;
+      --muted: #78644b;
+      --accent: #c45a2e;
+      --accent-deep: #8e3514;
+      --good: #2f7d4a;
+      --warn: #c77b0e;
+      --bad: #b53a2f;
+      --shadow: 0 18px 60px rgba(83, 48, 17, 0.12);
+      --editor-bg: #1e1e1e;
+      --editor-text: #d4d4d4;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", sans-serif;
+      color: var(--text);
+      background: linear-gradient(160deg, #f8f1e8 0%, #f4efe6 42%, #efe6d9 100%);
+      min-height: 100vh;
+    }
+
+    .shell {
+      width: min(1400px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 24px 0 40px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+      padding: 0 16px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 32px;
+      letter-spacing: -0.02em;
+    }
+
+    nav {
+      display: flex;
+      gap: 8px;
+    }
+
+    nav button {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-weight: 600;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      color: var(--text);
+      transition: all 0.2s;
+    }
+
+    nav button:hover { background: var(--panel-strong); }
+    nav button.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .panel, .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .hero {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: 1.3fr 0.7fr;
+      margin-bottom: 24px;
+      padding: 0 16px;
+    }
+
+    .hero-card { padding: 28px; }
+    .hero h2 { margin: 0 0 12px; font-size: 28px; }
+    .hero p { margin: 0; font-size: 15px; line-height: 1.7; color: var(--muted); }
+
+    .stats {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .stat {
+      padding: 20px;
+      border-radius: 22px;
+      background: var(--panel-strong);
+      border: 1px solid var(--line);
+    }
+
+    .stat strong { display: block; font-size: 32px; margin-bottom: 6px; }
+    .stat span { color: var(--muted); font-size: 13px; }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      padding: 0 16px;
+    }
+
+    .nav-card {
+      padding: 28px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .nav-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 24px 80px rgba(83, 48, 17, 0.18);
+    }
+
+    .nav-card h3 { margin: 0 0 12px; font-size: 22px; }
+    .nav-card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+    .layout {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: 380px 1fr;
+      padding: 0 16px;
+    }
+
+    .panel h2 { margin: 0 0 14px; font-size: 20px; }
+    .subtle { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid rgba(86, 60, 24, 0.2);
+      background: #fffdf9;
+      color: var(--text);
+      padding: 12px 14px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field textarea {
+      min-height: 100px;
+      resize: vertical;
+      font-family: "Cascadia Code", monospace;
+      line-height: 1.5;
+    }
+
+    .code-editor-wrapper {
+      border: 1px solid rgba(86, 60, 24, 0.2);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--editor-bg);
+      margin-bottom: 12px;
+    }
+
+    .code-editor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #252526;
+      padding: 8px 12px;
+      border-bottom: 1px solid #3e3e42;
+      font-size: 12px;
+      color: var(--editor-text);
+    }
+
+    .code-editor {
+      width: 100%;
+      min-height: 300px;
+      max-height: 500px;
+      padding: 12px;
+      background: var(--editor-bg);
+      color: var(--editor-text);
+      border: none;
+      border-radius: 0;
+      font-family: "Cascadia Code", "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      outline: none;
+      resize: vertical;
+      tab-size: 2;
+      -moz-tab-size: 2;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+      color: #fff;
+    }
+
+    button.secondary {
+      background: #efe5d7;
+      color: var(--text);
+    }
+
+    button.warn {
+      background: #f3ddd3;
+      color: var(--bad);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .stack { display: grid; gap: 16px; }
+
+    .script-card, .task-card {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: rgba(255, 252, 246, 0.88);
+      padding: 18px;
+    }
+
+    .script-card header, .task-card header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .script-card h3, .task-card h3 { margin: 0; font-size: 18px; }
+    .meta { color: var(--muted); font-size: 12px; line-height: 1.6; word-break: break-all; margin-bottom: 12px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge.running, .badge.starting { background: rgba(47, 125, 74, 0.12); color: var(--good); }
+    .badge.completed, .badge.stopped { background: rgba(83, 94, 125, 0.12); color: #47526f; }
+    .badge.failed { background: rgba(181, 58, 47, 0.12); color: var(--bad); }
+    .badge.stopping { background: rgba(199, 123, 14, 0.12); color: var(--warn); }
+
+    .empty { color: var(--muted); padding: 20px 8px; }
+
+    .message {
+      margin-bottom: 12px;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .message.show { display: block; }
+    .message.error { background: rgba(181, 58, 47, 0.08); color: var(--bad); }
+    .message.success { background: rgba(47, 125, 74, 0.08); color: var(--good); }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .task-layout {
+      display: grid;
+      gap: 20px;
+      padding: 0 16px;
+    }
+
+    .task-main {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .log-box {
+      background: #23180e;
+      border-radius: 18px;
+      padding: 16px;
+      color: #f8ead3;
+      font-family: "Cascadia Code", monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      overflow: auto;
+      max-height: 600px;
+      max-width: calc(100vw - 50px);
+      word-break: break-all;
+      white-space: pre-wrap;
+      border: 1px solid rgba(96, 69, 34, 0.1);
+    }
+
+    @media (max-width: 1080px) {
+      .hero, .layout, .task-main { grid-template-columns: 1fr; }
+      .cards-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <h1>📋 Node 脚本管理器</h1>
+      <nav id="nav"></nav>
+    </header>
+
+    <!-- 首页 -->
+    <div id="home" class="page active">
+      <section class="hero">
+        <article class="card hero-card">
+          <h2>Node Local Runner</h2>
+          <p>本地编写 Node 脚本、按 JSON 传参启动、多实例并行执行、查看历史日志。</p>
+        </article>
+        <aside class="stats">
+          <div class="stat"><strong id="stats-scripts">0</strong><span>脚本总数</span></div>
+          <div class="stat"><strong id="stats-running">0</strong><span>运行中</span></div>
+          <div class="stat"><strong id="stats-tasks">0</strong><span>任务数</span></div>
+          <div class="stat"><strong id="stats-latest">-</strong><span>最近状态</span></div>
+        </aside>
+      </section>
+
+      <div class="cards-grid">
+        <div class="card nav-card" onclick="app.goPage('\''scripts'\'')"><h3>✏️ 脚本编辑</h3><p>在线编写、编辑 Node.js 脚本代码。</p></div>
+        <div class="card nav-card" onclick="app.goPage('\''tasks'\'')"><h3>🚀 任务管理</h3><p>启动脚本、查看状态、监看日志。</p></div>
+        <div class="card nav-card" onclick="app.goPage('\''guide'\'')"><h3>📚 使用指南</h3><p>JSON 参数示例、最佳实践。</p></div>
+      </div>
+    </div>
+
+    <!-- 脚本编辑页面 -->
+    <div id="scripts" class="page">
+      <section class="layout">
+        <div class="stack">
+          <section class="panel">
+            <h2>新增脚本</h2>
+            <div class="subtle">在下方编辑脚本代码</div>
+            <div id="script-msg" class="message"></div>
+            <form id="scriptForm">
+              <div class="field">
+                <label>脚本名称</label>
+                <input id="scriptName" placeholder="例如：数据爬虫" required />
+              </div>
+              <div class="field">
+                <label>工作目录</label>
+                <input id="scriptWorkdir" placeholder="脚本运行的目录（可留空）" />
+              </div>
+              <div class="field">
+                <label>传参模式</label>
+                <select id="scriptMode"></select>
+              </div>
+              <div class="field">
+                <label>说明</label>
+                <textarea id="scriptDesc" placeholder="记录这个脚本如何使用"></textarea>
+              </div>
+              <div class="actions">
+                <button type="submit" class="primary">保存脚本</button>
+                <button type="reset" class="secondary">重置</button>
+              </div>
+            </form>
+          </section>
+        </div>
+
+        <div>
+          <div class="panel">
+            <h2>脚本代码编辑器</h2>
+            <div class="code-editor-wrapper">
+              <div class="code-editor-header">
+                <span>JavaScript / Node.js</span>
+                <span id="editor-lines">1 行</span>
+              </div>
+              <textarea id="codeEditor" class="code-editor" placeholder="// 在这里编写你的 Node.js 脚本\nconsole.log('Hello World');">// 示例脚本
+const args = process.argv.slice(2);
+console.log('Arguments:', args);
+
+// 如果使用 JSON String Arg 模式
+if (args.length > 0) {
+  try {
+    const params = JSON.parse(args[0]);
+    console.log('Parsed params:', params);
+  } catch (e) {
+    console.error('Invalid JSON:', e.message);
+  }
+}</textarea>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="toolbar">
+              <h2>已保存的脚本</h2>
+              <button class="secondary" onclick="app.loadScripts()">刷新</button>
+            </div>
+            <div id="scriptList"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 任务管理页面 -->
+    <div id="tasks" class="page">
+      <section class="task-layout">
+        <div class="panel">
+          <h2>启动任务</h2>
+          <div class="field">
+            <label>选择脚本</label>
+            <select id="taskScript"></select>
+          </div>
+          <div class="field">
+            <label>参数 JSON</label>
+            <textarea id="taskParams" style="min-height: 120px;">{}</textarea>
+          </div>
+          <div class="actions">
+            <button class="primary" onclick="app.runTask()">启动</button>
+            <button class="secondary" onclick="app.jsonExample()">示例</button>
+          </div>
+        </div>
+
+        <div class="task-main">
+          <div class="panel">
+            <div class="toolbar"><h2>任务列表</h2><button class="secondary" onclick="app.loadTasks()">刷新</button></div>
+            <div id="taskList"></div>
+          </div>
+
+          <div class="panel">
+            <div class="toolbar"><h2>📋 日志</h2><button class="secondary" onclick="app.refreshLog()">刷新</button></div>
+            <div id="logTitle" class="meta" style="margin-bottom: 12px;">选择任务查看日志</div>
+            <pre class="log-box" id="logBox">日志将在这里显示...</pre>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 使用指南 -->
+    <div id="guide" class="page">
+      <section class="layout" style="grid-template-columns: 1fr;">
+        <div class="panel">
+          <h2>Node.js 脚本指南</h2>
+          
+          <h3 style="margin-top: 24px;">接收参数的方式</h3>
+          <p><strong>1. JSON String Arg（推荐）</strong></p>
+          <pre style="background: #f0f0f0; padding: 12px; border-radius: 8px;">const params = JSON.parse(process.argv[2]);
+console.log(params);</pre>
+
+          <p><strong>2. Key Value Flags</strong></p>
+          <pre style="background: #f0f0f0; padding: 12px; border-radius: 8px;">const argv = require('minimist')(process.argv.slice(2));
+console.log('name:', argv.name);</pre>
+
+          <p><strong>3. Raw JSON Stdin</strong></p>
+          <pre style="background: #f0f0f0; padding: 12px; border-radius: 8px;">let input = '';
+process.stdin.on('data', chunk => input += chunk);
+process.stdin.on('end', () => {
+  const params = JSON.parse(input);
+  console.log(params);
+});</pre>
+
+          <h3 style="margin-top: 24px;">复杂 JSON 示例</h3>
+          <pre style="background: #f0f0f0; padding: 12px; border-radius: 8px; overflow-x: auto;">
+{
+  "task": "crawler",
+  "config": {
+    "urls": ["http://a.com", "http://b.com"],
+    "options": {
+      "timeout": 30000,
+      "retry": 3
+    }
+  }
+}</pre>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const app = {
+      state: {
+        config: { param_modes: [] },
+        scripts: [],
+        tasks: [],
+        taskId: null,
+        currentScriptContent: ''
+      },
+
+      req(url, opt={}) {
+        return fetch(url, { headers: {'Content-Type': 'application/json'}, ...opt })
+          .then(r => r.json()).then(d => {
+            if (d?.error) throw new Error(d.error);
+            return d;
+          });
+      },
+
+      msg(id, text, type='success') {
+        const el = document.getElementById(id);
+        el.textContent = text;
+        el.className = `message show ${type}`;
+        clearTimeout(window._msgTimer);
+        window._msgTimer = setTimeout(() => { el.className = 'message'; }, 3500);
+      },
+
+      escape(s) {
+        return String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+      },
+
+      goPage(n) {
+        document.querySelectorAll('.page').forEach(e => e.classList.remove('active'));
+        document.getElementById(n).classList.add('active');
+        document.querySelectorAll('nav button').forEach(e => e.classList.remove('active'));
+        document.querySelector(`[data-p="${n}"]`)?.classList.add('active');
+        if (n === 'tasks') this.loadTasks();
+        if (n === 'scripts') this.loadScripts();
+      },
+
+      async loadConfig() {
+        this.state.config = await this.req('/api/config');
+        document.getElementById('scriptMode').innerHTML = this.state.config.param_modes
+          .map(m => `<option value="${m.value}">${m.label}</option>`).join('');
+      },
+
+      async loadScripts() {
+        const d = await this.req('/api/scripts');
+        this.state.scripts = d.items || [];
+        document.getElementById('scriptList').innerHTML = this.state.scripts.length ? 
+          this.state.scripts.map(s => `
+            <div class="script-card">
+              <h3 style="margin: 0 0 8px;">${this.escape(s.name)}</h3>
+              <div class="meta">${s.id} | ${s.param_mode}</div>
+              <div class="meta" style="max-height: 40px; overflow: hidden;">${this.escape(s.description || '无说明')}</div>
+              <div class="actions" style="margin-top: 12px;">
+                <button class="secondary" onclick="app.editScript('\''${s.id}'\'')">编辑</button>
+                <button class="secondary" onclick="app.viewScriptContent('\''${s.id}'\'')">查看代码</button>
+                <button class="warn" onclick="app.delScript('\''${s.id}'\'')">删除</button>
+              </div>
+            </div>
+          `).join('') : '<div class="empty">暂无脚本</div>';
+        document.getElementById('taskScript').innerHTML = '<option>-- 选择脚本 --</option>' + 
+          this.state.scripts.map(s => `<option value="${s.id}">${this.escape(s.name)}</option>`).join('');
+        this.updateStats();
+      },
+
+      async loadTasks() {
+        const d = await this.req('/api/tasks');
+        this.state.tasks = d.items || [];
+        document.getElementById('taskList').innerHTML = this.state.tasks.length ?
+          this.state.tasks.map(t => `
+            <div class="task-card" onclick="app.selectTask('\''${t.id}'\'')" style="cursor: pointer; ${this.state.taskId === t.id ? 'border-color: var(--accent);' : ''}">
+              <header><div><h3 style="margin: 0;">${this.escape(t.script_name)}</h3><div class="meta">${t.id} | ${new Date(t.started_at).toLocaleTimeString('zh-CN')}</div></div><span class="badge ${t.status}">${t.status}</span></header>
+              <div class="actions" style="margin-top: 12px;">
+                <button class="secondary" style="padding: 6px 10px; font-size: 12px;" onclick="app.reuse('\''${t.id}'\'')">复用</button>
+                <button class="secondary" style="padding: 6px 10px; font-size: 12px;" onclick="app.rerun('\''${t.id}'\'')">重跑</button>
+                ${['running', 'starting'].includes(t.status) ? `<button class="warn" style="padding: 6px 10px; font-size: 12px;" onclick="app.stop('\''${t.id}'\'')">停止</button>` : ''}
+              </div>
+            </div>
+          `).join('') : '<div class="empty">暂无任务</div>';
+        this.updateStats();
+      },
+
+      updateStats() {
+        const running = this.state.tasks.filter(t => ['running', 'starting', 'stopping'].includes(t.status)).length;
+        document.getElementById('stats-scripts').textContent = this.state.scripts.length;
+        document.getElementById('stats-running').textContent = running;
+        document.getElementById('stats-tasks').textContent = this.state.tasks.length;
+        document.getElementById('stats-latest').textContent = this.state.tasks[0]?.status || '-';
+      },
+
+      async createScript(e) {
+        e.preventDefault();
+        const code = document.getElementById('codeEditor').value;
+        if (!code.trim()) { alert('请编写脚本代码'); return; }
+        try {
+          const form = document.getElementById('scriptForm');
+          const editId = form.dataset.editId;
+          const payload = {
+            name: document.getElementById('scriptName').value.trim(),
+            work_dir: document.getElementById('scriptWorkdir').value.trim(),
+            param_mode: document.getElementById('scriptMode').value,
+            description: document.getElementById('scriptDesc').value.trim(),
+          };
+
+          if (editId) {
+            // 编辑模式：更新脚本信息
+            await this.req(`/api/scripts/${editId}`, {
+              method: 'PUT',
+              body: JSON.stringify(payload)
+            });
+            // 保存脚本内容
+            await this.req(`/api/scripts/${editId}/content`, {
+              method: 'POST',
+              body: JSON.stringify({ content: code })
+            });
+            delete form.dataset.editId;
+            document.querySelector('#scripts .panel:first-child h2').textContent = '新增脚本';
+            document.querySelector('#scripts button[type="submit"]').textContent = '保存脚本';
+            this.msg('script-msg', '脚本已更新', 'success');
+          } else {
+            // 创建模式
+            const script = await this.req('/api/scripts', {
+              method: 'POST',
+              body: JSON.stringify({
+                ...payload,
+                content: code
+              })
+            });
+            this.msg('script-msg', '脚本已保存', 'success');
+          }
+          
+          form.reset();
+          document.getElementById('codeEditor').value = '';
+          await this.loadScripts();
+        } catch (e) {
+          this.msg('script-msg', e.message, 'error');
+        }
+      },
+
+      async viewScriptContent(id) {
+        try {
+          const d = await this.req(`/api/scripts/${id}/content`);
+          alert('脚本代码：\n\n' + d.content);
+        } catch (e) {
+          alert('无法加载脚本：' + e.message);
+        }
+      },
+
+      async editScript(id) {
+        const s = this.state.scripts.find(x => x.id === id);
+        if (!s) return;
+        try {
+          const d = await this.req(`/api/scripts/${id}/content`);
+          document.getElementById('scriptName').value = s.name;
+          document.getElementById('scriptWorkdir').value = s.work_dir || '';
+          document.getElementById('scriptMode').value = s.param_mode;
+          document.getElementById('scriptDesc').value = s.description || '';
+          document.getElementById('codeEditor').value = d.content;
+          document.getElementById('scriptForm').dataset.editId = id;
+          document.querySelector('#scripts .panel:first-child h2').textContent = `编辑脚本: ${s.name}`;
+          document.querySelector('#scripts button[type="submit"]').textContent = '更新脚本';
+        } catch (e) {
+          alert('无法加载脚本：' + e.message);
+        }
+      },
+
+      async delScript(id) {
+        if (!confirm('确定删除此脚本吗?')) return;
+        try {
+          await this.req(`/api/scripts/${id}`, { method: 'DELETE' });
+          await this.loadScripts();
+          this.msg('script-msg', '脚本已删除', 'success');
+        } catch (e) {
+          this.msg('script-msg', e.message, 'error');
+        }
+      },
+
+      async runTask() {
+        const id = document.getElementById('taskScript').value;
+        if (!id) { alert('请选择脚本'); return; }
+        try {
+          const p = document.getElementById('taskParams').value.trim() || '{}';
+          JSON.parse(p);
+          await this.req(`/api/scripts/${id}/run`, { method: 'POST', body: JSON.stringify({ params: p }) });
+          await this.loadTasks();
+          alert('任务已启动');
+        } catch (e) {
+          alert(e.message);
+        }
+      },
+
+      async rerun(id) {
+        try {
+          await this.req(`/api/tasks/${id}/rerun`, { method: 'POST' });
+          await this.loadTasks();
+          alert('已重新启动');
+        } catch (e) {
+          alert(e.message);
+        }
+      },
+
+      async stop(id) {
+        try {
+          await this.req(`/api/tasks/${id}/stop`, { method: 'POST' });
+          await this.loadTasks();
+          alert('停止信号已发送');
+        } catch (e) {
+          alert(e.message);
+        }
+      },
+
+      selectTask(id) {
+        this.state.taskId = id;
+        this.loadTasks();
+        this.refreshLog();
+      },
+
+      async refreshLog() {
+        if (!this.state.taskId) return;
+        try {
+          const d = await this.req(`/api/tasks/${this.state.taskId}/logs`);
+          const box = document.getElementById('logBox');
+          box.textContent = d.log || '(无日志)';
+          box.scrollTop = box.scrollHeight;
+          document.getElementById('logTitle').textContent = '任务: ' + this.state.taskId;
+        } catch (e) {
+          document.getElementById('logBox').textContent = '无法加载:' + e.message;
+        }
+      },
+
+      reuse(id) {
+        const t = this.state.tasks.find(x => x.id === id);
+        if (!t) return;
+        document.getElementById('taskScript').value = t.script_id;
+        document.getElementById('taskParams').value = t.params || '{}';
+        alert('参数已复制');
+      },
+
+      jsonExample() {
+        document.getElementById('taskParams').value = JSON.stringify({
+          task: "example",
+          config: { timeout: 30000, retry: 3 }
+        }, null, 2);
+      },
+
+      async init() {
+        document.getElementById('nav').innerHTML = [
+          { n: 'home', l: '🏠 首页' },
+          { n: 'scripts', l: '✏️ 编辑' },
+          { n: 'tasks', l: '🚀 任务' },
+          { n: 'guide', l: '📚 指南' }
+        ].map(x => `<button data-p="${x.n}" onclick="app.goPage('\''${x.n}'\'')" class="${x.n === 'home' ? 'active' : ''}">${x.l}</button>`).join('');
+
+        document.getElementById('scriptForm').onsubmit = e => this.createScript(e);
+        document.getElementById('codeEditor').addEventListener('input', () => {
+          const lines = document.getElementById('codeEditor').value.split('\n').length;
+          document.getElementById('editor-lines').textContent = lines + ' 行';
+        });
+
+        await this.loadConfig();
+        await this.loadScripts();
+        await this.loadTasks();
+        setInterval(() => this.loadTasks(), 3000);
+      }
+    };
+    app.init();
+  </script>
+</body>
+</html>

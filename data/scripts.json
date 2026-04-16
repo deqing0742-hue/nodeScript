@@ -1,0 +1,26 @@
+[
+  {
+    "id": "s000006",
+    "name": "123",
+    "work_dir": "E:\\tmp\\nodeScript",
+    "param_mode": "json_string_arg",
+    "description": "??????",
+    "created_at": "2026-04-16T10:42:01.2756027+08:00"
+  },
+  {
+    "id": "s000004",
+    "name": "mytest",
+    "work_dir": "E:\\tmp\\nodeScript\\samples",
+    "param_mode": "json_string_arg",
+    "description": "test",
+    "created_at": "2026-04-16T09:27:15.9609605+08:00"
+  },
+  {
+    "id": "s000001",
+    "name": "demo",
+    "work_dir": "E:\\tmp\\nodeScript\\samples",
+    "param_mode": "json_string_arg",
+    "description": "demo script",
+    "created_at": "2026-04-16T09:23:23.507598+08:00"
+  }
+]

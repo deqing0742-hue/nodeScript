@@ -1,0 +1,286 @@
+{
+  "comment": "这是一个完整的 JSON 参数示例，展示了如何结构化复杂的参数",
+  
+  "example_1_simple": {
+    "description": "简单参数示例",
+    "json": {
+      "name": "crawler_task",
+      "count": 10,
+      "enabled": true
+    }
+  },
+
+  "example_2_nested": {
+    "description": "嵌套对象示例",
+    "json": {
+      "task_name": "data_processing",
+      "config": {
+        "database": {
+          "host": "localhost",
+          "port": 5432,
+          "name": "myapp"
+        },
+        "cache": {
+          "type": "redis",
+          "ttl": 3600
+        }
+      },
+      "verbose": true
+    }
+  },
+
+  "example_3_with_arrays": {
+    "description": "包含数组的复杂参数",
+    "json": {
+      "job_id": "job_12345",
+      "sources": [
+        { "name": "api_1", "url": "https://api1.example.com" },
+        { "name": "api_2", "url": "https://api2.example.com" }
+      ],
+      "filters": [
+        { "field": "status", "operator": "eq", "value": "active" },
+        { "field": "created_date", "operator": "gte", "value": "2024-01-01" },
+        { "field": "category", "operator": "in", "values": ["A", "B", "C"] }
+      ],
+      "pagination": { "page": 1, "size": 100 }
+    }
+  },
+
+  "example_4_data_crawler": {
+    "description": "真实场景：数据采集任务",
+    "json": {
+      "task": "web_crawler",
+      "source": {
+        "type": "api",
+        "base_url": "https://api.example.com",
+        "endpoints": [
+          "/users",
+          "/posts",
+          "/comments"
+        ],
+        "headers": {
+          "Authorization": "Bearer YOUR_TOKEN_HERE",
+          "User-Agent": "MyApp/1.0"
+        },
+        "auth": {
+          "type": "bearer",
+          "token": "token_here"
+        }
+      },
+      "fetch_config": {
+        "batch_size": 50,
+        "concurrent_requests": 5,
+        "retry": 3,
+        "timeout": 30000,
+        "delay_between_requests": 100
+      },
+      "processing": {
+        "extract_fields": [ "id", "name", "email", "created_at" ],
+        "transformations": [
+          {
+            "field": "created_at",
+            "type": "date_format",
+            "format": "yyyy-MM-dd HH:mm:ss"
+          },
+          {
+            "field": "email",
+            "type": "lowercase"
+          }
+        ],
+        "filters": [
+          { "field": "status", "value": "active" },
+          { "field": "verified", "value": true }
+        ]
+      },
+      "output": {
+        "format": "json",
+        "destination": "./output/data.json",
+        "mode": "append",
+        "pretty_print": true
+      },
+      "notifications": {
+        "enabled": true,
+        "webhook_url": "https://webhook.example.com/crawler",
+        "on_complete": true,
+        "on_error": true
+      },
+      "options": {
+        "verbose": true,
+        "dry_run": false,
+        "log_level": "info"
+      }
+    }
+  },
+
+  "example_5_batch_processing": {
+    "description": "批处理任务示例",
+    "json": {
+      "job_type": "batch_processing",
+      "batch_id": "batch_2024_001",
+      "items": [
+        {
+          "id": "item_1",
+          "type": "image_optimization",
+          "config": {
+            "format": "webp",
+            "quality": 80,
+            "width": 1920
+          }
+        },
+        {
+          "id": "item_2",
+          "type": "video_conversion",
+          "config": {
+            "codec": "h264",
+            "bitrate": "5M",
+            "resolution": "1080p"
+          }
+        },
+        {
+          "id": "item_3",
+          "type": "document_parsing",
+          "config": {
+            "format": "pdf",
+            "extract_text": true,
+            "extract_tables": true
+          }
+        }
+      ],
+      "parallelism": {
+        "max_workers": 4,
+        "queue_size": 100
+      },
+      "error_handling": {
+        "strategy": "continue",
+        "max_retries": 3
+      }
+    }
+  },
+
+  "example_6_scheduled_task": {
+    "description": "定时任务配置示例",
+    "json": {
+      "task_name": "daily_report",
+      "schedule": {
+        "type": "cron",
+        "expression": "0 2 * * *",
+        "timezone": "Asia/Shanghai"
+      },
+      "execution": {
+        "timeout": 300000,
+        "retry_on_failure": true,
+        "max_retries": 3
+      },
+      "report_config": {
+        "format": "html",
+        "recipients": [
+          "admin@example.com",
+          "manager@example.com"
+        ],
+        "include_sections": [
+          "summary",
+          "chart",
+          "details",
+          "recommendations"
+        ]
+      },
+      "data_sources": {
+        "database": {
+          "connection_string": "postgresql://user:pass@host:5432/db"
+        },
+        "apis": [
+          {
+            "name": "analytics",
+            "endpoint": "https://analytics.example.com/api/report"
+          }
+        ]
+      }
+    }
+  },
+
+  "example_7_machine_learning": {
+    "description": "机器学习模型训练参数",
+    "json": {
+      "model": "neural_network",
+      "training_config": {
+        "epochs": 100,
+        "batch_size": 32,
+        "learning_rate": 0.001,
+        "optimizer": "adam",
+        "loss_function": "categorical_crossentropy"
+      },
+      "data": {
+        "train_path": "./data/train.csv",
+        "test_path": "./data/test.csv",
+        "validation_split": 0.2,
+        "normalization": "minmax"
+      },
+      "model_architecture": {
+        "layers": [
+          { "type": "dense", "units": 128, "activation": "relu" },
+          { "type": "dropout", "rate": 0.3 },
+          { "type": "dense", "units": 64, "activation": "relu" },
+          { "type": "dropout", "rate": 0.2 },
+          { "type": "dense", "units": 10, "activation": "softmax" }
+        ]
+      },
+      "early_stopping": {
+        "enabled": true,
+        "patience": 10,
+        "monitor": "val_loss"
+      },
+      "output": {
+        "save_model": true,
+        "model_path": "./models/model.h5",
+        "save_metrics": true
+      }
+    }
+  },
+
+  "example_8_webhook_payload": {
+    "description": "Webhook 事件负载示例",
+    "json": {
+      "event_type": "order_created",
+      "timestamp": "2024-04-16T10:28:12Z",
+      "version": "1.0",
+      "data": {
+        "order_id": "ORD_123456",
+        "customer": {
+          "id": "CUST_789",
+          "name": "John Doe",
+          "email": "john@example.com"
+        },
+        "items": [
+          {
+            "sku": "PROD_001",
+            "name": "Product Name",
+            "quantity": 2,
+            "price": 29.99
+          }
+        ],
+        "total": 59.98,
+        "currency": "USD",
+        "shipping_address": {
+          "street": "123 Main St",
+          "city": "New York",
+          "country": "USA",
+          "zip": "10001"
+        }
+      },
+      "metadata": {
+        "source": "web",
+        "ip": "192.168.1.1",
+        "user_agent": "Mozilla/5.0..."
+      }
+    }
+  },
+
+  "tips": {
+    "parameter_sizing": "JSON 参数没有大小限制，可以包含任意数量的字段和嵌套层级",
+    "json_validation": "前端会自动验证 JSON 格式，格式错误会提示错误信息",
+    "special_characters": "字符串中的特殊字符需要转义，例如引号用 \\\" 表示",
+    "unicode_support": "完全支持 Unicode 字符，如中文、Emoji 等",
+    "copy_paste": "可以直接从这个文件复制示例到前端使用",
+    "performance": "极大的 JSON 可能导致启动延迟，建议单个参数不超过 10MB"
+  }
+}

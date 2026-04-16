@@ -1,0 +1,14 @@
+[2026-04-16T09:23:42+08:00] task=t000003 script=demo
+[2026-04-16T09:23:42+08:00] command=node E:\tmp\nodeScript\samples\demo-task.js "{\n  \"delay\": 500,\n  \"keyword\": \"long\",\n  \"pages\": 20\n}"
+[2026-04-16T09:23:42+08:00] [stdout] task started { keyword: 'long', pages: 20, delay: 500 }
+[2026-04-16T09:23:42+08:00] [stdout] processing page 1/20 for long
+[2026-04-16T09:23:42+08:00] [stdout] processing page 2/20 for long
+[2026-04-16T09:23:43+08:00] [stdout] processing page 3/20 for long
+[2026-04-16T09:23:43+08:00] [stdout] processing page 4/20 for long
+[2026-04-16T09:23:44+08:00] [stdout] processing page 5/20 for long
+[2026-04-16T09:23:44+08:00] [stdout] processing page 6/20 for long
+[2026-04-16T09:23:45+08:00] [stdout] processing page 7/20 for long
+[2026-04-16T09:23:45+08:00] [stdout] processing page 8/20 for long
+[2026-04-16T09:23:46+08:00] [stdout] processing page 9/20 for long
+[2026-04-16T09:23:46+08:00] [stdout] processing page 10/20 for long
+[2026-04-16T09:23:46+08:00] [system] process exit: exit status 1
